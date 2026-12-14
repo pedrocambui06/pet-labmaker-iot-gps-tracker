@@ -1,4 +1,4 @@
-# PET IoT UVR — Coletor Offline de Pontos GPS (Raspberry Pi 3)
+# PET IoT UVR — Coletor Offline de Pontos GPS (Raspberry Pi 3) - Versão 3 (13/12/2026)
 
 Protótipo embarcado *offline-first* desenvolvido no âmbito do **PRÓ-PET Labmaker Iguaçu (UNIOESTE / Itaipu Parquetec)** para mapeamento georreferenciado de rotas e pontos de coleta de resíduos sólidos em Unidades de Valorização de Recicláveis (UVR).
 
@@ -50,5 +50,32 @@ Tabela `registros` criada automaticamente pelo `coletor.py`:
 
 ### 1. Habilitar o RTC DS3231 no Kernel
 Adicione a linha abaixo ao final de `/boot/firmware/config.txt` e reinicie a placa:
-```ini
-dtoverlay=i2c-rtc,ds3231
+
+    dtoverlay=i2c-rtc,ds3231
+
+### 2. Instalar dependências do sistema e configurar permissões
+
+    sudo apt update && sudo apt install -y python3-gpiozero python3-lgpio sqlite3
+    sudo usermod -aG dialout,gpio $USER
+
+### 3. Criar ambiente virtual e instalar bibliotecas Python
+
+    mkdir -p ~/pet_iot_uvr && cd ~/pet_iot_uvr
+    python3 -m venv --system-site-packages venv
+    source venv/bin/activate
+    pip install -r requirements.txt
+
+### 4. Configurar inicialização automática no boot (`systemd`)
+Copie o arquivo `pet-coletor.service` para `/etc/systemd/system/` (ajustando o `User` e caminhos caso não utilize o usuário `labiot`) e ative o serviço:
+
+    sudo cp pet-coletor.service /etc/systemd/system/
+    sudo systemctl daemon-reload
+    sudo systemctl enable --now pet-coletor.service
+
+---
+
+## Consulta dos Dados Coletados
+
+Para inspecionar os registros armazenados localmente após o teste em campo:
+
+    sqlite3 -header -column ~/pet_iot_uvr/coletas.db "SELECT * FROM registros;"
