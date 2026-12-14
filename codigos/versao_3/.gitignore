@@ -1,0 +1,13 @@
+# Ambiente virtual e cache Python
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Banco de dados local gerado em campo
+*.db
+*.sqlite3
+
+# Arquivos de sistema
+.DS_Store
+Thumbs.db

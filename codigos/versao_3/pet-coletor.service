@@ -1,0 +1,14 @@
+[Unit]
+Description=Coletor Offline GPS + RTC PET IoT UVR
+After=local-fs.target
+
+[Service]
+Type=simple
+User=labiot
+WorkingDirectory=/home/labiot/pet_iot_uvr
+ExecStart=/home/labiot/pet_iot_uvr/venv/bin/python /home/labiot/pet_iot_uvr/coletor.py
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
